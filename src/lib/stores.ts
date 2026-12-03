@@ -1,4 +1,3 @@
-import { $state, derive } from 'svelte/reactivity';
 import type { SocketEntry, AppConfig } from './types';
 import { onPortsUpdated, onConfigUpdated } from './events';
 import { getPorts, getConfig } from './ipc';
@@ -13,7 +12,7 @@ export interface PortState {
   loading: boolean;
 }
 
-export const state = $state<PortState>({
+export const state: PortState = {
   entries: [],
   filter: '',
   tab: 'listen',
@@ -21,11 +20,11 @@ export const state = $state<PortState>({
   securityMode: true,
   config: null,
   loading: false,
-});
+};
 
-export const filteredEntries = derive(() => {
+export function getFilteredEntries(): SocketEntry[] {
   const { entries, filter, tab, groupByApp } = state;
-  let result = entries.filter((e) => {
+  let result = entries.filter((e: SocketEntry) => {
     const matchTab = tab === 'listen' ? e.state === 'Listen' : e.state !== 'Listen';
     const matchFilter =
       !filter ||
@@ -46,9 +45,9 @@ export const filteredEntries = derive(() => {
   }
 
   return result;
-});
+}
 
-export async function initStores() {
+export async function initStores(): Promise<{ unsubscribePorts: () => void; unsubscribeConfig: () => void }> {
   state.loading = true;
 
   const config = await getConfig();
@@ -59,11 +58,11 @@ export async function initStores() {
   state.entries = ports;
   state.loading = false;
 
-  const unsubscribePorts = await onPortsUpdated((entries) => {
+  const unsubscribePorts = await onPortsUpdated((entries: SocketEntry[]) => {
     state.entries = entries;
   });
 
-  const unsubscribeConfig = await onConfigUpdated((config) => {
+  const unsubscribeConfig = await onConfigUpdated((config: AppConfig) => {
     state.config = config;
     state.securityMode = config.security_mode_enabled;
   });

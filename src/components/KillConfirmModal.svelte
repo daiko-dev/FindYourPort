@@ -3,25 +3,24 @@
 
   export let showKillConfirm: boolean;
   export let killTarget: { pid: number; startTime: number | null } | null = null;
-  export let onConfirm: () => void;
-  export let onCancel: () => void;
 
-  const dispatch = createEventDispatcher<{ confirm: []; cancel: [] }>();
+  const dispatch = createEventDispatcher();
 
   function confirm() {
     dispatch('confirm');
-    onConfirm();
   }
 
   function cancel() {
     dispatch('cancel');
-    onCancel();
   }
 </script>
 
 <div
   class="fixed inset-0 z-50 flex items-center justify-center"
   class:hidden={!showKillConfirm}
+  role="dialog"
+  aria-modal="true"
+  aria-label="Terminate Process"
   onclick={cancel}
 >
   <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" onclick={(e) => e.stopPropagation()} />

@@ -9,3 +9,4 @@ build_errors.log
 .env
 .vercel
 .DS_Store
+src-tauri/gen/

@@ -1,14 +1,13 @@
 {
   "$schema": "https://schemas.tauri.dev/schema.json",
+  "identifier": "com.findyourport.app",
+  "productName": "Find Your Port",
+  "version": "0.1.0",
   "build": {
     "beforeDevCommand": "npm run dev",
     "beforeBuildCommand": "npm run build",
-    "devPath": "http://localhost:5173",
-    "distDir": "../dist"
-  },
-  "package": {
-    "productName": "Find Your Port",
-    "version": "0.1.0"
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../dist"
   },
   "app": {
     "windows": [
@@ -31,18 +30,11 @@
       "shortcuts": ["CommandOrControl+Shift+P"]
     },
     "single-instance": {
-      "lock": true,
-      "on_second_instance": "focus-main"
-    },
-    "tray": {
-      "iconPath": "icons/tray.png",
-      "iconAsTemplate": true
+      "lock": true
     }
   },
   "bundle": {
-    "active": true,
     "targets": "all",
-    "identifier": "com.findyourport.app",
-    "icon": "icons/icon.png"
+    "icon": ["icons/icon.png"]
   }
 }

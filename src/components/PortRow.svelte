@@ -1,11 +1,8 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
-  import { getProcessIcon } from '$lib/ipc.ts';
+  import { getProcessIcon } from '../lib/ipc';
 
   export let entry: any;
   export let onKill: (pid: number, startTime: number | null) => void = () => {};
-
-  const dispatch = createEventDispatcher<{ kill: [number, number | null] }>();
 
   let iconData: string | null = null;
   let iconLoaded = false;
@@ -18,7 +15,7 @@
   }
 
   function handleKill() {
-    dispatch('kill', [entry.pid ?? 0, entry.process_start_time ?? null]);
+    onKill(entry.pid ?? 0, entry.process_start_time ?? null);
   }
 </script>
 

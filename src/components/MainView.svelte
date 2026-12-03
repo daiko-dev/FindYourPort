@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import { state, filteredEntries, initStores } from '$lib/stores.svelte.ts';
+  import { state, getFilteredEntries, initStores } from '../lib/stores';
   import PortRow from './PortRow.svelte';
   import SecurityDrawer from './SecurityDrawer.svelte';
   import KillConfirmModal from './KillConfirmModal.svelte';
@@ -23,17 +23,12 @@
 
   async function refresh() {
     state.loading = true;
-    const ports = await getPorts();
-    state.entries = ports;
-    state.loading = false;
-  }
-
-  function getSecurityColor(level: string): string {
-    switch (level) {
-      case 'danger': return 'text-red-400 bg-red-900/20 border-red-500/30';
-      case 'warning': return 'text-yellow-400 bg-yellow-900/20 border-yellow-500/30';
-      default: return 'text-emerald-400 bg-emerald-900/20 border-emerald-500/30';
+    const { unsubscribePorts: _, unsubscribeConfig: __ } = await initStores();
+    if (unsubs) {
+      unsubs.unsubscribePorts();
+      unsubs.unsubscribeConfig();
     }
+    unsubs = { unsubscribePorts: _ as () => void, unsubscribeConfig: __ as () => void };
   }
 </script>
 
@@ -115,7 +110,7 @@
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mb-4"></div>
           <p>Scanning ports…</p>
         </div>
-      {:else if filteredEntries.length === 0}
+      {:else if getFilteredEntries().length === 0}
         <div class="flex flex-col items-center justify-center h-64 text-slate-500">
           <svg class="w-16 h-16 opacity-20 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 13v4" /></svg>
           <p>No ports found</p>
@@ -134,7 +129,7 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800">
-            {#each filteredEntries as entry (entry.id)}
+            {#each getFilteredEntries() as entry (entry.id)}
               <PortRow {entry} onKill={(pid, startTime) => {
                 killTarget = { pid, startTime };
                 showKillConfirm = true;
@@ -147,22 +142,19 @@
   </div>
 
   {#if showSecurity}
-    <SecurityDrawer {showSecurity} />
+    <SecurityDrawer {showSecurity} on:close={() => (showSecurity = false)} />
   {/if}
 
   {#if showKillConfirm && killTarget}
     <KillConfirmModal
       {showKillConfirm}
       {killTarget}
-      onConfirm={async () => {
-        if (killTarget) {
-          // kill logic will be wired to Tauri command
-          showKillConfirm = false;
-          killTarget = null;
-          await refresh();
-        }
+      on:confirm={async () => {
+        showKillConfirm = false;
+        killTarget = null;
+        await refresh();
       }}
-      onCancel={() => {
+      on:cancel={() => {
         showKillConfirm = false;
         killTarget = null;
       }}

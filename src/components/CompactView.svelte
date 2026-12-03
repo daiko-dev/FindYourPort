@@ -1,15 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { state } from '$lib/stores.svelte.ts';
-  import { getPorts, onPortsUpdated } from '$lib/ipc.ts';
+  import { state } from '../lib/stores';
+  import { getPorts } from '../lib/ipc';
 
   onMount(async () => {
     const ports = await getPorts();
     state.entries = ports;
-
-    onPortsUpdated((entries) => {
-      state.entries = entries;
-    });
   });
 </script>
 

@@ -3,7 +3,7 @@
 
   export let showSecurity: boolean;
 
-  const dispatch = createEventDispatcher<{ close: [] }>();
+  const dispatch = createEventDispatcher();
 
   function close() {
     dispatch('close');
@@ -13,6 +13,9 @@
 <div
   class="fixed inset-0 z-50 flex"
   class:hidden={!showSecurity}
+  role="dialog"
+  aria-modal="true"
+  aria-label="Security Mode"
   onclick={close}
 >
   <div class="flex-1 bg-black/60 backdrop-blur-sm" onclick={(e) => e.stopPropagation()} />
@@ -20,7 +23,7 @@
   <div class="w-full max-w-2xl bg-[#0f172a] border border-slate-800 shadow-2xl flex flex-col">
     <div class="p-6 border-b border-slate-800 flex items-center justify-between">
       <h2 class="text-lg font-semibold">Security Mode</h2>
-      <button onclick={close} class="text-slate-400 hover:text-white">
+      <button onclick={close} aria-label="Close security drawer">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
       </button>
     </div>

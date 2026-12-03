@@ -1,4 +1,5 @@
-import { invoke, listen } from '@tauri-apps/api/core';
+import { invoke } from '@tauri-apps/api/core';
+import type { SocketEntry, AppConfig, PinnedTarget } from './types';
 
 export async function getPorts(): Promise<SocketEntry[]> {
   return invoke<SocketEntry[]>('get_ports');
@@ -36,5 +37,3 @@ export async function openCompactMode(): Promise<void> {
 export async function closeCompactMode(): Promise<void> {
   return invoke('close_compact_mode');
 }
-
-export { onPortsUpdated, onConfigUpdated } from './events';

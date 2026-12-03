@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { getProcessIcon } from '../lib/ipc';
+  import { getProcessIcon, killProcess } from '../lib/ipc';
 
   export let entry: any;
   export let onKill: (pid: number, startTime: number | null) => void = () => {};
+  export let onPin: (protocol: string, localPort: number, processName: string) => void = () => {};
 
   let iconData: string | null = null;
   let iconLoaded = false;
@@ -16,6 +17,15 @@
 
   function handleKill() {
     onKill(entry.pid ?? 0, entry.process_start_time ?? null);
+  }
+
+  function handlePin() {
+    onPin(entry.protocol, entry.local_port, entry.process_name);
+  }
+
+  // Cargar ícono al montar
+  if (entry.icon_key) {
+    loadIcon();
   }
 </script>
 
@@ -75,6 +85,12 @@
     {/if}
   </td>
   <td class="p-3 pr-4 text-right">
+    <button
+      onclick={handlePin}
+      class="px-3 py-1.5 rounded bg-blue-900/20 text-blue-400 hover:bg-blue-900/50 hover:text-blue-300 text-xs font-medium border border-blue-500/30 transition mr-2"
+    >
+      Pin
+    </button>
     <button
       onclick={handleKill}
       class="px-3 py-1.5 rounded bg-red-900/20 text-red-400 hover:bg-red-900/50 hover:text-red-300 text-xs font-medium border border-red-500/30 transition"

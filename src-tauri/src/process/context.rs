@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::sync::RwLock;
-use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, Pid};
+use sysinfo::{System, Pid, ProcessesToUpdate};
 
 #[derive(Debug, Clone)]
 pub struct ProcessMetadata {
@@ -48,14 +48,7 @@ impl ProcessContext {
 
     fn query_sysinfo(&self, pid: u32, start_time: u64) -> Option<ProcessMetadata> {
         let mut sys = System::new();
-        let kind = ProcessRefreshKind::nothing()
-            .with_command()
-            .with_current_work_dir()
-            .with_executable();
-
-        let mut procs = ProcessesToUpdate::new();
-        procs.with_pid(Pid::from_u32(pid));
-        sys.refresh_processes_specifics(procs, kind);
+        sys.refresh_processes(ProcessesToUpdate::All, false);
 
         let proc = sys.process(Pid::from_u32(pid))?;
         Some(ProcessMetadata {

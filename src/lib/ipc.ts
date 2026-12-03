@@ -37,3 +37,7 @@ export async function openCompactMode(): Promise<void> {
 export async function closeCompactMode(): Promise<void> {
   return invoke('close_compact_mode');
 }
+
+export async function refreshPorts(): Promise<SocketEntry[]> {
+  return invoke<SocketEntry[]>('get_ports');
+}

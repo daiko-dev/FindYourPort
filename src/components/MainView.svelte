@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import { state, getFilteredEntries, initStores } from '../lib/stores';
+  import { killProcess, togglePin, allowlistExe, refreshPorts } from '../lib/ipc';
   import PortRow from './PortRow.svelte';
   import SecurityDrawer from './SecurityDrawer.svelte';
   import KillConfirmModal from './KillConfirmModal.svelte';
@@ -23,12 +24,43 @@
 
   async function refresh() {
     state.loading = true;
-    const { unsubscribePorts: _, unsubscribeConfig: __ } = await initStores();
-    if (unsubs) {
-      unsubs.unsubscribePorts();
-      unsubs.unsubscribeConfig();
+    const ports = await refreshPorts();
+    state.entries = ports;
+    state.loading = false;
+  }
+
+  async function handleKill(pid: number, startTime: number | null) {
+    // Determinar si necesita elevación basado en el proceso
+    const entry = state.entries.find((e: any) => e.pid === pid);
+    const elevated = entry?.is_elevated || false;
+
+    try {
+      await killProcess(pid, startTime, false, elevated);
+      // Refrescar después de matar
+      await refresh();
+    } catch (err) {
+      console.error('Kill failed:', err);
+      // Si falla por acceso denegado, el usuario puede intentar con elevación
+      killTarget = { pid, startTime };
+      showKillConfirm = true;
     }
-    unsubs = { unsubscribePorts: _ as () => void, unsubscribeConfig: __ as () => void };
+  }
+
+  async function handlePin(protocol: string, localPort: number, processName: string) {
+    try {
+      await togglePin({ protocol, local_port: localPort, process_name: processName });
+    } catch (err) {
+      console.error('Pin failed:', err);
+    }
+  }
+
+  async function handleAllowlist(exePath: string, trusted: boolean) {
+    try {
+      await allowlistExe(exePath, trusted);
+      await refresh();
+    } catch (err) {
+      console.error('Allowlist failed:', err);
+    }
   }
 </script>
 
@@ -130,10 +162,11 @@
           </thead>
           <tbody class="divide-y divide-slate-800">
             {#each getFilteredEntries() as entry (entry.id)}
-              <PortRow {entry} onKill={(pid, startTime) => {
-                killTarget = { pid, startTime };
-                showKillConfirm = true;
-              }} />
+              <PortRow
+                {entry}
+                onKill={(pid, startTime) => handleKill(pid, startTime)}
+                onPin={(protocol, localPort, processName) => handlePin(protocol, localPort, processName)}
+              />
             {/each}
           </tbody>
         </table>
@@ -150,9 +183,17 @@
       {showKillConfirm}
       {killTarget}
       on:confirm={async () => {
-        showKillConfirm = false;
-        killTarget = null;
-        await refresh();
+        if (killTarget) {
+          const { pid, startTime } = killTarget;
+          showKillConfirm = false;
+          killTarget = null;
+          try {
+            await killProcess(pid, startTime, true, true);
+            await refresh();
+          } catch (err) {
+            console.error('Elevated kill failed:', err);
+          }
+        }
       }}
       on:cancel={() => {
         showKillConfirm = false;

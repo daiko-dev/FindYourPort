@@ -37,16 +37,4 @@ export async function closeCompactMode(): Promise<void> {
   return invoke('close_compact_mode');
 }
 
-export function onPortsUpdated(callback: (entries: SocketEntry[]) => void) {
-  return listen<SocketEntry[]>('ports-updated', (event) => {
-    callback(event.payload);
-  });
-}
-
-export function onConfigUpdated(callback: (config: AppConfig) => void) {
-  return listen<AppConfig>('config-updated', (event) => {
-    callback(event.payload);
-  });
-}
-
-import type { SocketEntry, AppConfig, PinnedTarget } from './types';
+export { onPortsUpdated, onConfigUpdated } from './events';

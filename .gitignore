@@ -3,6 +3,7 @@
 /node_modules/
 /.cargo/
 Cargo.lock
+build_errors.log
 *.rs.bak
 *.swp
 .env

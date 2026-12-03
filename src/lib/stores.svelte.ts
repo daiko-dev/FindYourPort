@@ -1,4 +1,7 @@
-import { derive } from 'svelte/reactivity';
+import { $state, derive } from 'svelte/reactivity';
+import type { SocketEntry, AppConfig } from './types';
+import { onPortsUpdated, onConfigUpdated } from './events';
+import { getPorts, getConfig } from './ipc';
 
 export interface PortState {
   entries: SocketEntry[];
@@ -10,7 +13,7 @@ export interface PortState {
   loading: boolean;
 }
 
-export const state: PortState = {
+export const state = $state<PortState>({
   entries: [],
   filter: '',
   tab: 'listen',
@@ -18,13 +21,14 @@ export const state: PortState = {
   securityMode: true,
   config: null,
   loading: false,
-};
+});
 
 export const filteredEntries = derive(() => {
   const { entries, filter, tab, groupByApp } = state;
   let result = entries.filter((e) => {
     const matchTab = tab === 'listen' ? e.state === 'Listen' : e.state !== 'Listen';
-    const matchFilter = !filter ||
+    const matchFilter =
+      !filter ||
       e.process_name.toLowerCase().includes(filter.toLowerCase()) ||
       e.local_port.toString().includes(filter) ||
       e.display_context.toLowerCase().includes(filter.toLowerCase());
@@ -32,14 +36,37 @@ export const filteredEntries = derive(() => {
   });
 
   if (groupByApp) {
-    const byApp = new Map<string, typeof result[]>();
+    const byApp = new Map<string, SocketEntry[]>();
     for (const e of result) {
       const key = e.process_name;
       if (!byApp.has(key)) byApp.set(key, []);
       byApp.get(key)!.push(e);
     }
-    return Array.from(byApp.entries()).flatMap(([_, rows]) => rows);
+    return Array.from(byApp.values()).flat();
   }
 
   return result;
 });
+
+export async function initStores() {
+  state.loading = true;
+
+  const config = await getConfig();
+  state.config = config;
+  state.securityMode = config.security_mode_enabled;
+
+  const ports = await getPorts();
+  state.entries = ports;
+  state.loading = false;
+
+  const unsubscribePorts = await onPortsUpdated((entries) => {
+    state.entries = entries;
+  });
+
+  const unsubscribeConfig = await onConfigUpdated((config) => {
+    state.config = config;
+    state.securityMode = config.security_mode_enabled;
+  });
+
+  return { unsubscribePorts, unsubscribeConfig };
+}

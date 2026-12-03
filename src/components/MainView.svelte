@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { state, filteredEntries } from '$lib/stores.svelte.ts';
-  import { getPorts, onPortsUpdated, onConfigUpdated, getConfig } from '$lib/ipc.ts';
+  import { onMount, onDestroy } from 'svelte';
+  import { state, filteredEntries, initStores } from '$lib/stores.svelte.ts';
   import PortRow from './PortRow.svelte';
   import SecurityDrawer from './SecurityDrawer.svelte';
   import KillConfirmModal from './KillConfirmModal.svelte';
@@ -9,24 +8,17 @@
   let showSecurity = false;
   let showKillConfirm = false;
   let killTarget: { pid: number; startTime: number | null } | null = null;
+  let unsubs: { unsubscribePorts: () => void; unsubscribeConfig: () => void } | null = null;
 
   onMount(async () => {
-    const config = await getConfig();
-    state.config = config;
-    state.securityMode = config.security_mode_enabled;
+    unsubs = await initStores();
+  });
 
-    const ports = await getPorts();
-    state.entries = ports;
-    state.loading = false;
-
-    onPortsUpdated((entries) => {
-      state.entries = entries;
-    });
-
-    onConfigUpdated((config) => {
-      state.config = config;
-      state.securityMode = config.security_mode_enabled;
-    });
+  onDestroy(() => {
+    if (unsubs) {
+      unsubs.unsubscribePorts();
+      unsubs.unsubscribeConfig();
+    }
   });
 
   async function refresh() {

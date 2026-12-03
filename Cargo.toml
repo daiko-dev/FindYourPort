@@ -1,8 +1,15 @@
 [workspace]
 members = [
-    "crates/fyp-core",
-    "crates/fyp-os",
-    "crates/fyp-ui",
-    "crates/fyp-cli",
+    "src-tauri",
 ]
 resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+description = "Find Your Port - Network port and connection monitor"
+license = "MIT OR Apache-2.0"
+
+[profile.release]
+lto = true
+opt-level = 3

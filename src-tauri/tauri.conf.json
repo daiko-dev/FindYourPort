@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schemas.tauri.dev/schema.json",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devPath": "http://localhost:5173",
+    "distDir": "../dist"
+  },
+  "package": {
+    "productName": "Find Your Port",
+    "version": "0.1.0"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Find Your Port",
+        "width": 960,
+        "height": 640,
+        "minWidth": 680,
+        "minHeight": 460,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "plugins": {
+    "global-shortcut": {
+      "shortcuts": ["CommandOrControl+Shift+P"]
+    },
+    "single-instance": {
+      "lock": true,
+      "on_second_instance": "focus-main"
+    },
+    "tray": {
+      "iconPath": "icons/tray.png",
+      "iconAsTemplate": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "identifier": "com.findyourport.app",
+    "icon": "icons/icon.png"
+  }
+}

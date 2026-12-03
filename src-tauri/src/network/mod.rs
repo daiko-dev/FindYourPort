@@ -1,7 +1,8 @@
 pub mod models;
 pub mod scanner;
-pub mod windows_net;
+pub mod proc_net_parser;
 pub mod linux_net;
+pub mod windows_net;
 pub mod linux_adapter;
 
 #[cfg(test)]

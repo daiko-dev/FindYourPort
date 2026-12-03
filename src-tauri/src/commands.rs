@@ -1,6 +1,7 @@
 use crate::error::AppError;
 use crate::config::AppConfig;
 use crate::network::models::SocketEntry;
+use crate::network::scanner;
 use tauri::State;
 
 pub struct AppState {
@@ -9,7 +10,7 @@ pub struct AppState {
 
 #[tauri::command]
 pub async fn get_ports(_state: State<'_, AppState>) -> Result<Vec<SocketEntry>, AppError> {
-    Ok(Vec::new())
+    Ok(scanner::scan_once_free().await)
 }
 
 #[tauri::command]

@@ -30,7 +30,7 @@
   const lastScanLabel = $derived(
     appState.lastScan
       ? new Date(appState.lastScan).toLocaleTimeString('en-GB', { hour12: false })
-      : '—',
+      : 'pending',
   );
   const tabTotal = $derived(appState.tab === 'listen' ? listeningTotal : activeTotal);
   const hasNarrowing = $derived(

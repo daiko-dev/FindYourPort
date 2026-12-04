@@ -73,7 +73,7 @@
   const levelKind = $derived(isAllowlisted ? 'trusted' : level);
   const trustTitle = $derived(
     isAllowlisted
-      ? 'Allowlisted — click to remove trust'
+      ? 'Allowlisted, click to remove trust'
       : `${reasonsTitle}\nClick to mark this binary as trusted`,
   );
   const contextPath = $derived(

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { getProcessIcon } from '../lib/ipc';
+  import { appState } from '../lib/stores.svelte';
   import type { SocketEntry } from '../lib/types';
+  import Icon from './Icon.svelte';
 
   let {
     entry,
@@ -36,24 +38,49 @@
   });
 
   const stateLabel = $derived(String(entry.state).toUpperCase());
-  const isListener = $derived(String(entry.state).toLowerCase() === 'listen');
+  const stateKind = $derived.by(() => {
+    const state = String(entry.state).toLowerCase();
+    if (state === 'listen') return 'listen';
+    if (state === 'established') return 'established';
+    return 'idle';
+  });
   const initial = $derived(entry.process_name.charAt(0).toUpperCase() || '?');
-  const hue = $derived(
-    [...entry.process_name].reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 360, 7),
-  );
   const proto = $derived(String(entry.protocol).toUpperCase());
   const remote = $derived(
-    entry.remote_addr ? `${entry.remote_addr}:${entry.remote_port ?? ''}` : null,
+    entry.remote_addr && entry.remote_addr !== '0.0.0.0' && entry.remote_addr !== '::'
+      ? `${entry.remote_addr}:${entry.remote_port ?? ''}`
+      : null,
   );
   const otherReasons = $derived(
     entry.security_reasons.filter((reason) => !reason.includes('LAN-exposed')),
   );
-  const securityLabel = $derived(
+  const level = $derived(
     entry.security_level === 'danger'
-      ? 'danger'
+      ? 'flagged'
       : entry.security_level === 'warning'
         ? 'exposed'
         : 'safe',
+  );
+  const reasonsTitle = $derived(entry.security_reasons.join('\n') || 'No findings');
+  const isAllowlisted = $derived(
+    Boolean(entry.exe_path) &&
+      (appState.config?.allowlisted_exes ?? []).includes(entry.exe_path as string),
+  );
+  const canToggleTrust = $derived(
+    Boolean(entry.exe_path) && (isAllowlisted || entry.security_level !== 'safe'),
+  );
+  const levelLabel = $derived(isAllowlisted ? 'trusted' : level);
+  const levelKind = $derived(isAllowlisted ? 'trusted' : level);
+  const trustTitle = $derived(
+    isAllowlisted
+      ? 'Allowlisted — click to remove trust'
+      : `${reasonsTitle}\nClick to mark this binary as trusted`,
+  );
+  const contextPath = $derived(
+    entry.exe_path ??
+      (entry.display_context && entry.display_context !== entry.process_name
+        ? entry.display_context
+        : ''),
   );
 
   function shortReason(reason: string): string {
@@ -74,62 +101,94 @@
   }
 
   function handleTrust() {
-    if (entry.exe_path) onAllowlist(entry.exe_path, entry.security_level !== 'safe');
+    if (entry.exe_path) onAllowlist(entry.exe_path, !isAllowlisted);
   }
 </script>
 
-<tr class="group">
-  <td>
-    <div class="icon-cell" style={`border-color: hsl(${hue} 60% 45% / 0.45); color: hsl(${hue} 70% 72%)`}>
+<tr class="row" class:row-flagged={entry.security_level === 'danger'}>
+  <td class="cell-icon">
+    <div class="app-icon" aria-hidden="true">
       {#if iconData}
-        <img class="w-6 h-6 rounded-sm" src={iconData} alt="" />
+        <img src={iconData} alt="" />
       {:else}
         {initial}
       {/if}
     </div>
   </td>
 
-  <td>
+  <td class="cell-process">
     <div class="row-name" title={entry.exe_path ?? entry.process_name}>{entry.process_name}</div>
-    <div class="row-sub" title={entry.exe_path ?? ''}>
-      {entry.pid ? `pid ${entry.pid}` : 'no pid'}{#if entry.is_elevated} · admin{/if}
+    <div class="row-sub" title={contextPath}>
+      <span class="mono">{entry.pid ? `pid ${entry.pid}` : 'no pid'}</span>
+      {#if entry.is_elevated}<span class="sub-tag">admin</span>{/if}
+      {#if entry.is_protected_unknown}<span class="sub-tag">protected</span>{/if}
+      {#if contextPath}<span class="row-path">{contextPath}</span>{/if}
     </div>
   </td>
 
-  <td class="port-cell">{entry.local_port}</td>
+  <td class="cell-port"><span class="port">{entry.local_port}</span></td>
 
-  <td><span class="proto-badge">{proto}</span></td>
-
-  <td class="state-cell">
-    <span class={`badge ${isListener ? 'badge-safe' : 'badge-neutral'}`}>{stateLabel}</span>
-  </td>
+  <td><span class="proto">{proto}</span></td>
 
   <td>
-    <div class="addr-cell" title={`${entry.local_addr}:${entry.local_port}`}>{entry.local_addr}</div>
+    <span class="state state-{stateKind}">
+      <span class="state-dot"></span>
+      {stateLabel}
+    </span>
+  </td>
+
+  <td class="cell-address">
+    <div class="addr" title={`${entry.local_addr}:${entry.local_port}`}>{entry.local_addr}</div>
     {#if remote}
-      <div class="addr-cell remote" title={remote}>→ {remote}</div>
-    {/if}
-  </td>
-
-  <td>
-    <button
-      class={`badge ${entry.security_level === 'danger' ? 'badge-danger' : entry.security_level === 'warning' ? 'badge-warning' : 'badge-safe'}`}
-      onclick={handleTrust}
-      title={entry.security_reasons.join('\n') || 'No findings'}
-    >
-      {securityLabel}
-    </button>
-    {#if otherReasons.length > 0}
-      <div>
-        {#each otherReasons.slice(0, 2) as reason (reason)}
-          <span class="reason-chip" title={reason}>{shortReason(reason)}</span>
-        {/each}
+      <div class="addr addr-remote" title={remote}>
+        <span class="arrow">→</span>{remote}
       </div>
     {/if}
   </td>
 
-  <td class="text-right">
-    <button class="row-action" onclick={handlePin} title="Pin this port">Pin</button>
-    <button class="danger row-action" onclick={handleKill} title="Terminate process">Kill</button>
+  <td class="cell-security">
+    {#if canToggleTrust}
+      <button
+        type="button"
+        class="level level-{levelKind}"
+        onclick={handleTrust}
+        title={trustTitle}
+        aria-label={`Security: ${levelLabel}. ${isAllowlisted ? 'Click to remove trust.' : 'Click to mark trusted.'}`}
+      >
+        <span class="level-dot"></span>
+        {levelLabel}
+      </button>
+    {:else}
+      <span class="level level-{levelKind}" title={reasonsTitle}>
+        <span class="level-dot"></span>
+        {levelLabel}
+      </span>
+    {/if}
+    {#if otherReasons.length > 0}
+      <span class="reason" title={entry.security_reasons.join('\n')}>
+        {shortReason(otherReasons[0])}{otherReasons.length > 1 ? ` +${otherReasons.length - 1}` : ''}
+      </span>
+    {/if}
+  </td>
+
+  <td class="cell-actions">
+    <button
+      type="button"
+      class="icon-btn"
+      onclick={handlePin}
+      title="Pin this port"
+      aria-label={`Pin port ${entry.local_port}`}
+    >
+      <Icon name="pin" size={15} />
+    </button>
+    <button
+      type="button"
+      class="icon-btn icon-btn-danger"
+      onclick={handleKill}
+      title="Terminate process"
+      aria-label={`Terminate ${entry.process_name}`}
+    >
+      <Icon name="power" size={15} />
+    </button>
   </td>
 </tr>

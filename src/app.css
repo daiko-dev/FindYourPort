@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Find Your Port — design tokens
+   Find Your Port design tokens
    Palette: slate cockpit + a single blue accent.
    Shape lock: controls 8px · panels 10–12px · tags/pills full radius.
    ========================================================================== */
@@ -9,13 +9,13 @@
 :root {
   color-scheme: dark;
 
-  --bg-app: #060a11;
-  --bg-panel: #0a1018;
-  --bg-elevated: #0d1420;
-  --bg-hover: #111a27;
+  --bg-app: #020617;
+  --bg-panel: #0f172a;
+  --bg-elevated: #111c2c;
+  --bg-hover: #1e293b;
 
-  --border: #182333;
-  --border-strong: #243349;
+  --border: #1e293b;
+  --border-strong: #334155;
 
   --text: #e6edf7;
   --text-muted: #93a3ba;
@@ -29,9 +29,9 @@
   --warn: #f59e0b;
   --danger: #ef4444;
 
-  --radius-control: 8px;
-  --radius-panel: 10px;
-  --radius-pill: 999px;
+  --radius-control: 4px;
+  --radius-panel: 6px;
+  --radius-pill: 4px;
 
   --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
@@ -98,7 +98,7 @@ a {
   gap: 16px;
   padding: 0 16px;
   border-bottom: 1px solid var(--border);
-  background: #080d15;
+  background: #0b1220;
 }
 
 .brand {
@@ -157,7 +157,6 @@ a {
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
-  animation: live-pulse 2.6s ease-in-out infinite;
 }
 
 .live-busy {
@@ -197,7 +196,7 @@ a {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   height: 48px;
   border-bottom: 1px solid var(--border);
-  background: #070c14;
+  background: #0a1120;
 }
 
 .metric {
@@ -241,7 +240,7 @@ a {
   gap: 6px;
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-dim);
   white-space: nowrap;
@@ -342,7 +341,7 @@ input[type="search"]::-webkit-search-decoration {
   padding: 1px 5px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
-  background: #070c14;
+  background: #0a1120;
   color: var(--text-dim);
   font-family: var(--font-mono);
   font-size: 9.5px;
@@ -378,14 +377,14 @@ input[type="search"]::-webkit-search-decoration {
   padding: 3px;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
-  background: #070c14;
+  background: #0a1120;
 }
 
 .segmented button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  height: 30px;
   padding: 0 10px;
   border: 0;
   border-radius: 6px;
@@ -403,9 +402,9 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 .segmented button.active {
-  background: #16202f;
+  background: #1e293b;
   color: var(--text);
-  box-shadow: inset 0 0 0 1px #243349;
+  box-shadow: inset 0 0 0 1px #334155;
 }
 
 .seg-count {
@@ -431,8 +430,8 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 .chip {
-  height: 26px;
-  padding: 0 9px;
+  height: 30px;
+  padding: 0 11px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -469,7 +468,7 @@ input[type="search"]::-webkit-search-decoration {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 34px;
+  height: 36px;
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
@@ -557,7 +556,6 @@ input[type="search"]::-webkit-search-decoration {
   border-radius: var(--radius-panel);
   background: var(--bg-panel);
   overflow: hidden;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
 }
 
 .table-scroll {
@@ -585,7 +583,7 @@ thead th {
   color: var(--text-dim);
   font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   text-align: left;
   white-space: nowrap;
@@ -718,7 +716,7 @@ tbody tr:hover {
   display: grid;
   place-items: center;
   border: 1px solid rgba(59, 130, 246, 0.2);
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   background: rgba(59, 130, 246, 0.08);
   color: #93c5fd;
   font-size: 11px;
@@ -820,8 +818,8 @@ tbody tr:hover {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 20px;
-  padding: 0 7px;
+  height: 24px;
+  padding: 0 8px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -895,13 +893,13 @@ button.level:hover {
 }
 
 .icon-btn {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   display: inline-grid;
   place-items: center;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--text-dim);
   transition: background 150ms var(--ease-out), border-color 150ms var(--ease-out),
@@ -937,7 +935,7 @@ tbody tr:hover .cell-actions .icon-btn,
   height: 34px;
   padding: 0 14px;
   border-top: 1px solid var(--border);
-  background: #080d15;
+  background: #0b1220;
   color: var(--text-dim);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -970,7 +968,7 @@ kbd {
   padding: 1px 5px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
-  background: #070c14;
+  background: #0a1120;
   color: var(--text-dim);
   font-family: var(--font-mono);
   font-size: 9.5px;
@@ -1045,7 +1043,7 @@ kbd {
 .sk {
   height: 9px;
   border-radius: 4px;
-  background: linear-gradient(90deg, #0f172a 25%, #16202f 50%, #0f172a 75%);
+  background: linear-gradient(90deg, #0b1424 25%, #1e293b 50%, #0b1424 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
@@ -1053,7 +1051,7 @@ kbd {
 .sk-icon {
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
 }
 
 .sk-name { width: 55%; }
@@ -1094,7 +1092,6 @@ kbd {
   height: 100%;
   border-left: 1px solid var(--border-strong);
   background: var(--bg-panel);
-  box-shadow: -24px 0 48px rgba(0, 0, 0, 0.35);
   animation: drawer-in 220ms var(--ease-out);
 }
 
@@ -1173,7 +1170,7 @@ kbd {
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
-  background: #0b111b;
+  background: #0f172a;
 }
 
 .finding h3 {
@@ -1228,9 +1225,9 @@ kbd {
   max-width: 100%;
   padding: 20px;
   border: 1px solid var(--border-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-panel);
   background: var(--bg-elevated);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   animation: dialog-in 180ms var(--ease-out);
 }
 
@@ -1308,8 +1305,8 @@ kbd {
 
 ::-webkit-scrollbar-thumb {
   border: 3px solid var(--bg-panel);
-  border-radius: 6px;
-  background: #243349;
+  border-radius: var(--radius-control);
+  background: #334155;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -1322,11 +1319,6 @@ kbd {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
-}
-
-@keyframes live-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
 }
 
 @keyframes shimmer {

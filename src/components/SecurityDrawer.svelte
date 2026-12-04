@@ -65,7 +65,7 @@
         <div class="finding">
           <span class="level level-warning"><span class="level-dot"></span>exposed</span>
           <h3>LAN-exposed listener</h3>
-          <p>Socket bound to 0.0.0.0 or :: — reachable from other machines on the network.</p>
+          <p>Socket bound to 0.0.0.0 or ::, reachable from other machines on the network.</p>
         </div>
         <div class="finding">
           <span class="level level-warning"><span class="level-dot"></span>exposed</span>

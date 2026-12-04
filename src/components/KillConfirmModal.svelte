@@ -16,34 +16,32 @@
 </script>
 
 <div
-  class="fixed inset-0 z-50 flex items-center justify-center"
+  class="dialog-overlay"
   class:hidden={!showKillConfirm}
   role="dialog"
   aria-modal="true"
   aria-label="Terminate Process"
   onclick={cancel}
 >
-  <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" onclick={(e) => e.stopPropagation()} />
+  <div class="dialog" onclick={(e) => e.stopPropagation()}>
+    <button class="close-btn" onclick={cancel} aria-label="Close">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+    </button>
 
-  <div class="relative bg-[#0f172a] border border-red-500/30 rounded-xl shadow-2xl p-6 w-full max-w-md mx-4" onclick={(e) => e.stopPropagation()}>
     <div class="flex items-start gap-3 mb-6">
-      <div class="w-8 h-8 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center text-xl">⚠</div>
+      <div class="w-8 h-8 rounded-sm flex items-center justify-center text-red-400 bg-red-500/10 border border-red-500/20">!</div>
       <div>
         <h3 class="text-lg font-semibold text-slate-100">Terminate Process</h3>
-        <p class="text-sm text-slate-400 mt-1">
-          Are you sure you want to terminate <span class="font-mono text-slate-200">PID {killTarget?.pid}</span>?
+        <p class="text-sm text-slate-500 mt-1">
+          Are you sure you want to terminate <span class="font-mono text-slate-100">PID {killTarget?.pid}</span>?
           This action cannot be undone.
         </p>
       </div>
     </div>
 
     <div class="flex justify-end gap-3">
-      <button onclick={cancel} class="px-6 py-2.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 text-sm font-medium">
-        Cancel
-      </button>
-      <button onclick={confirm} class="px-6 py-2.5 rounded bg-red-600 text-white hover:bg-red-700 text-sm font-medium shadow-red-500/20">
-        Terminate
-      </button>
+      <button onclick={cancel} class="text-xs font-medium text-slate-400 hover:text-slate-100">Cancel</button>
+      <button onclick={confirm} class="danger px-4 py-2 text-xs font-medium">Terminate</button>
     </div>
   </div>
 </div>

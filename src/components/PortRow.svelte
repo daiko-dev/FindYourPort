@@ -1,18 +1,68 @@
 <script lang="ts">
-  import { getProcessIcon, killProcess } from '../lib/ipc';
+  import { getProcessIcon } from '../lib/ipc';
+  import type { SocketEntry } from '../lib/types';
 
-  export let entry: any;
-  export let onKill: (pid: number, startTime: number | null) => void = () => {};
-  export let onPin: (protocol: string, localPort: number, processName: string) => void = () => {};
+  let {
+    entry,
+    onKill,
+    onPin,
+    onAllowlist,
+  }: {
+    entry: SocketEntry;
+    onKill: (pid: number, startTime: number | null) => void;
+    onPin: (protocol: string, localPort: number, processName: string) => void;
+    onAllowlist: (exePath: string, trusted: boolean) => void;
+  } = $props();
 
-  let iconData: string | null = null;
-  let iconLoaded = false;
+  let iconData = $state<string | null>(null);
 
-  async function loadIcon() {
-    if (!entry.icon_key || iconLoaded) return;
-    iconLoaded = true;
-    const data = await getProcessIcon(entry.icon_key);
-    iconData = data;
+  $effect(() => {
+    const key = entry.icon_key;
+    iconData = null;
+    if (!key) return;
+
+    let cancelled = false;
+    getProcessIcon(key)
+      .then((data) => {
+        if (!cancelled) iconData = data;
+      })
+      .catch(() => {
+        if (!cancelled) iconData = null;
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  const stateLabel = $derived(String(entry.state).toUpperCase());
+  const isListener = $derived(String(entry.state).toLowerCase() === 'listen');
+  const initial = $derived(entry.process_name.charAt(0).toUpperCase() || '?');
+  const hue = $derived(
+    [...entry.process_name].reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 360, 7),
+  );
+  const proto = $derived(String(entry.protocol).toUpperCase());
+  const remote = $derived(
+    entry.remote_addr ? `${entry.remote_addr}:${entry.remote_port ?? ''}` : null,
+  );
+  const otherReasons = $derived(
+    entry.security_reasons.filter((reason) => !reason.includes('LAN-exposed')),
+  );
+  const securityLabel = $derived(
+    entry.security_level === 'danger'
+      ? 'danger'
+      : entry.security_level === 'warning'
+        ? 'exposed'
+        : 'safe',
+  );
+
+  function shortReason(reason: string): string {
+    if (reason.includes('LAN-exposed')) return 'LAN';
+    if (reason.includes('Suspicious binary path')) return 'suspicious path';
+    if (reason.includes('Deleted binary')) return 'deleted binary';
+    if (reason.includes('Elevated')) return 'elevated';
+    if (reason.includes('Access denied')) return 'protected';
+    return reason;
   }
 
   function handleKill() {
@@ -23,79 +73,63 @@
     onPin(entry.protocol, entry.local_port, entry.process_name);
   }
 
-  // Cargar ícono al montar
-  if (entry.icon_key) {
-    loadIcon();
+  function handleTrust() {
+    if (entry.exe_path) onAllowlist(entry.exe_path, entry.security_level !== 'safe');
   }
 </script>
 
-<tr class="group hover:bg-slate-800/50 transition">
-  <td class="p-3 pl-2 pr-4">
-    {#if entry.icon_key && !iconLoaded}
-      <div class="w-8 h-8 rounded flex items-center justify-center bg-slate-800 text-slate-400 text-xs font-mono">
-        {entry.process_name.charAt(0).toUpperCase()}
-      </div>
-    {:else if iconData}
-      <img class="w-8 h-8 rounded" src={iconData} alt="" />
-    {:else}
-      <div class="w-8 h-8 rounded flex items-center justify-center bg-slate-800 text-slate-400 text-xs font-mono">
-        {entry.process_name.charAt(0).toUpperCase()}
-      </div>
+<tr class="group">
+  <td>
+    <div class="icon-cell" style={`border-color: hsl(${hue} 60% 45% / 0.45); color: hsl(${hue} 70% 72%)`}>
+      {#if iconData}
+        <img class="w-6 h-6 rounded-sm" src={iconData} alt="" />
+      {:else}
+        {initial}
+      {/if}
+    </div>
+  </td>
+
+  <td>
+    <div class="row-name" title={entry.exe_path ?? entry.process_name}>{entry.process_name}</div>
+    <div class="row-sub" title={entry.exe_path ?? ''}>
+      {entry.pid ? `pid ${entry.pid}` : 'no pid'}{#if entry.is_elevated} · admin{/if}
+    </div>
+  </td>
+
+  <td class="port-cell">{entry.local_port}</td>
+
+  <td><span class="proto-badge">{proto}</span></td>
+
+  <td class="state-cell">
+    <span class={`badge ${isListener ? 'badge-safe' : 'badge-neutral'}`}>{stateLabel}</span>
+  </td>
+
+  <td>
+    <div class="addr-cell" title={`${entry.local_addr}:${entry.local_port}`}>{entry.local_addr}</div>
+    {#if remote}
+      <div class="addr-cell remote" title={remote}>→ {remote}</div>
     {/if}
   </td>
-  <td class="p-3 pr-4">
-    <div class="text-sm font-medium text-slate-200">{entry.process_name}</div>
-    {#if entry.exe_path}
-      <div class="text-xs text-slate-500 truncate max-w-[200px]">{entry.exe_path}</div>
-    {/if}
-  </td>
-  <td class="p-3 pr-4">
-    <span class="text-sm font-mono font-bold text-blue-400 bg-blue-900/20 px-2 py-1 rounded border border-blue-500/30">
-      {entry.local_port}
-    </span>
-  </td>
-  <td class="p-3 pr-4">
-    <span class={`
-      text-xs font-medium px-2 py-1 rounded border
-      ${entry.state === 'Listen'
-        ? 'bg-emerald-900/20 text-emerald-400 border-emerald-500/30'
-        : 'bg-blue-900/20 text-blue-400 border-blue-500/30'
-      }`}>
-      {entry.state}
-    </span>
-  </td>
-  <td class="p-3 pr-4">
-    <div class="text-sm text-slate-200 truncate max-w-[200px]">{entry.display_context}</div>
-  </td>
-  <td class="p-3 pr-4">
-    <span class={`
-      text-xs font-medium px-2 py-1 rounded border
-      ${entry.security_level === 'danger'
-        ? 'bg-red-900/20 text-red-400 border-red-500/30'
-        : entry.security_level === 'warning'
-        ? 'bg-yellow-900/20 text-yellow-400 border-yellow-500/30'
-        : 'bg-emerald-900/20 text-emerald-400 border-emerald-500/30'
-      }`}>
-      {entry.security_level}
-    </span>
-    {#if entry.security_reasons.length > 0}
-      <div class="text-xs text-slate-500 mt-1 truncate max-w-[200px]">
-        {entry.security_reasons.join(', ')}
-      </div>
-    {/if}
-  </td>
-  <td class="p-3 pr-4 text-right">
+
+  <td>
     <button
-      onclick={handlePin}
-      class="px-3 py-1.5 rounded bg-blue-900/20 text-blue-400 hover:bg-blue-900/50 hover:text-blue-300 text-xs font-medium border border-blue-500/30 transition mr-2"
+      class={`badge ${entry.security_level === 'danger' ? 'badge-danger' : entry.security_level === 'warning' ? 'badge-warning' : 'badge-safe'}`}
+      onclick={handleTrust}
+      title={entry.security_reasons.join('\n') || 'No findings'}
     >
-      Pin
+      {securityLabel}
     </button>
-    <button
-      onclick={handleKill}
-      class="px-3 py-1.5 rounded bg-red-900/20 text-red-400 hover:bg-red-900/50 hover:text-red-300 text-xs font-medium border border-red-500/30 transition"
-    >
-      Kill
-    </button>
+    {#if otherReasons.length > 0}
+      <div>
+        {#each otherReasons.slice(0, 2) as reason (reason)}
+          <span class="reason-chip" title={reason}>{shortReason(reason)}</span>
+        {/each}
+      </div>
+    {/if}
+  </td>
+
+  <td class="text-right">
+    <button class="row-action" onclick={handlePin} title="Pin this port">Pin</button>
+    <button class="danger row-action" onclick={handleKill} title="Terminate process">Kill</button>
   </td>
 </tr>

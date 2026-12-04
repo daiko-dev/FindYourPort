@@ -1,41 +1,39 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { state } from '../lib/stores';
+  import { appState } from '../lib/stores.svelte';
   import { getPorts } from '../lib/ipc';
 
+  const visible = $derived(appState.entries.slice(0, 8));
+
   onMount(async () => {
-    const ports = await getPorts();
-    state.entries = ports;
+    try {
+      appState.entries = await getPorts();
+    } catch (err) {
+      console.error('Compact scan failed:', err);
+    }
   });
 </script>
 
-<div class="w-80 p-4 bg-[#0f172a] border border-slate-800 rounded-xl shadow-2xl">
+<div class="w-80 p-4 slate-surface slate-border rounded-sm shadow-md">
   <div class="flex items-center justify-between mb-4">
     <div class="flex items-center gap-2">
-      <div class="w-6 h-6 rounded bg-blue-500 flex items-center justify-center text-white text-xs font-bold">F</div>
-      <span class="text-sm font-semibold text-slate-200">Compact</span>
+      <div class="w-5 h-5 slate-border flex items-center justify-center text-xs font-bold text-accent">F</div>
+      <span class="text-sm font-semibold text-slate-100">Compact</span>
     </div>
-    <span class="text-xs text-slate-500">Always-on-top</span>
+    <span class="text-[10px] text-slate-500">Always-on-top</span>
   </div>
 
-  <div class="space-y-2">
-    {#each state.entries.slice(0, 8) as entry (entry.id)}
-      <div class="flex items-center gap-3 p-2 rounded bg-slate-900/50 border border-slate-800">
-        <div class="w-5 h-5 rounded flex items-center justify-center bg-slate-800 text-slate-400 text-[10px] font-mono">
+  <div class="space-y-1.5">
+    {#each visible as entry, i (entry.id + '#' + i)}
+      <div class="flex items-center gap-2 p-1.5 rounded-sm slate-border slate-surface">
+        <div class="w-4 h-4 rounded-sm flex items-center justify-center text-[10px] font-bold text-slate-500 bg-slate-800/50 border border-slate-700">
           {entry.process_name.charAt(0).toUpperCase()}
         </div>
         <div class="flex-1 min-w-0">
-          <div class="text-xs text-slate-200 truncate">{entry.process_name}</div>
+          <div class="text-xs text-slate-100 truncate">{entry.process_name}</div>
           <div class="text-[10px] text-slate-500 font-mono">{entry.local_port}</div>
         </div>
-        <span class={`
-          text-[10px] font-medium px-1.5 py-0.5 rounded border
-          ${entry.security_level === 'danger'
-            ? 'bg-red-900/20 text-red-400 border-red-500/30'
-            : entry.security_level === 'warning'
-            ? 'bg-yellow-900/20 text-yellow-400 border-yellow-500/30'
-            : 'bg-emerald-900/20 text-emerald-400 border-emerald-500/30'
-          }`}>
+        <span class={`badge text-[10px] px-2 py-0.5 ${entry.security_level === 'danger' ? 'badge-danger' : entry.security_level === 'warning' ? 'badge-warning' : 'badge-safe'}`}>
           {entry.security_level}
         </span>
       </div>

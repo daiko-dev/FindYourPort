@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from '@tauri-apps/api/tauri';
 import type { SocketEntry, AppConfig, PinnedTarget } from './types';
 
 export async function getPorts(): Promise<SocketEntry[]> {
@@ -11,11 +11,11 @@ export async function killProcess(
   force: boolean,
   elevated: boolean,
 ): Promise<void> {
-  return invoke('kill_process', { pid, expected_start_time: expectedStartTime, force, elevated });
+  return invoke('kill_process', { pid, expectedStartTime, force, elevated });
 }
 
 export async function getProcessIcon(iconKey: string): Promise<string | null> {
-  return invoke<string | null>('get_process_icon', { icon_key: iconKey });
+  return invoke<string | null>('get_process_icon', { iconKey });
 }
 
 export async function getConfig(): Promise<AppConfig> {
@@ -27,7 +27,7 @@ export async function togglePin(target: PinnedTarget): Promise<AppConfig> {
 }
 
 export async function allowlistExe(exePath: string, trusted: boolean): Promise<AppConfig> {
-  return invoke<AppConfig>('allowlist_exe', { exe_path: exePath, trusted });
+  return invoke<AppConfig>('allowlist_exe', { exePath, trusted });
 }
 
 export async function openCompactMode(): Promise<void> {

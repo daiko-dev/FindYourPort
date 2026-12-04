@@ -1,11 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { state } from '../lib/stores';
+  import { appState } from '../lib/stores.svelte';
   import { getPorts } from '../lib/ipc';
 
+  const visible = $derived(appState.entries.slice(0, 8));
+
   onMount(async () => {
-    const ports = await getPorts();
-    state.entries = ports;
+    try {
+      appState.entries = await getPorts();
+    } catch (err) {
+      console.error('Compact scan failed:', err);
+    }
   });
 </script>
 
@@ -19,7 +24,7 @@
   </div>
 
   <div class="space-y-1.5">
-    {#each state.entries.slice(0, 8) as entry (entry.id)}
+    {#each visible as entry, i (entry.id + '#' + i)}
       <div class="flex items-center gap-2 p-1.5 rounded-sm slate-border slate-surface">
         <div class="w-4 h-4 rounded-sm flex items-center justify-center text-[10px] font-bold text-slate-500 bg-slate-800/50 border border-slate-700">
           {entry.process_name.charAt(0).toUpperCase()}

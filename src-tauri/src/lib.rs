@@ -7,20 +7,29 @@ mod process;
 mod security;
 mod tray;
 
-pub use error::AppError;
 pub use config::AppConfig;
+pub use error::AppError;
 
-pub fn set_quitting(_value: bool) {
-    // Placeholder: se conecta con el tray "Quit" para permitir salida
-}
+use std::time::Duration;
+use tauri::Manager;
 
 pub fn run() {
     tauri::Builder::default()
         .manage(commands::AppState {
             config: std::sync::RwLock::new(AppConfig::load().unwrap_or_default()),
         })
-        .setup(|_app| {
-            let _ = tray::setup_tray(_app);
+        .setup(|app| {
+            let _ = tray::setup_tray(app);
+
+            let handle = app.handle();
+            tauri::async_runtime::spawn(async move {
+                loop {
+                    let entries = network::scanner::scan_once_free().await;
+                    let _ = handle.emit_all("ports-updated", &entries);
+                    tokio::time::sleep(Duration::from_secs(2)).await;
+                }
+            });
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

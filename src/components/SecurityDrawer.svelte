@@ -1,60 +1,57 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
+  let { showSecurity, onclose }: { showSecurity: boolean; onclose: () => void } = $props();
 
-  export let showSecurity: boolean;
-
-  const dispatch = createEventDispatcher();
-
-  function close() {
-    dispatch('close');
+  function onkeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && showSecurity) onclose();
   }
 </script>
 
-<div
-  class="fixed inset-0 z-50 flex"
-  class:hidden={!showSecurity}
-  role="dialog"
-  aria-modal="true"
-  aria-label="Security Mode"
-  onclick={close}
->
-  <div class="dialog-overlay" onclick={(e) => e.stopPropagation()} />
+<svelte:window {onkeydown} />
 
-  <div class="dialog" onclick={(e) => e.stopPropagation()}>
-    <button class="close-btn" onclick={close} aria-label="Close security drawer">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-    </button>
+{#if showSecurity}
+  <div class="fixed inset-0 z-50 flex justify-end">
+    <button type="button" class="dialog-overlay" aria-label="Close security panel" onclick={onclose}></button>
 
-    <div class="p-6 border-b slate-border flex items-center justify-between">
-      <h2 class="text-lg font-semibold">Security Mode</h2>
-    </div>
-
-    <div class="p-6 overflow-auto max-h-[60vh]">
-      <div class="text-xs uppercase text-slate-500 mb-4 font-bold">Offline Heuristic Results</div>
-      <div class="space-y-3">
-        <div class="p-4 slate-border slate-surface">
-          <div class="flex items-start gap-3">
-            <div class="w-5 h-5 rounded-sm flex items-center justify-center text-xs font-bold text-red-400 bg-red-500/10 border border-red-500/20">!</div>
-            <div>
-              <div class="font-medium text-slate-100">Suspicious binary path</div>
-              <div class="text-sm text-slate-500 mt-1">Process running from temporary directory</div>
-            </div>
-          </div>
+    <aside class="dialog dialog-drawer" aria-label="Security Mode">
+      <div class="drawer-header">
+        <div>
+          <h2>Security Mode</h2>
+          <p class="text-xs uppercase text-slate-500 font-bold mt-1">Offline heuristics</p>
         </div>
-        <div class="p-4 slate-border slate-surface">
-          <div class="flex items-start gap-3">
-            <div class="w-5 h-5 rounded-sm flex items-center justify-center text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20">!</div>
-            <div>
-              <div class="font-medium text-slate-100">LAN-exposed listener</div>
-              <div class="text-sm text-slate-500 mt-1">Listening on 0.0.0.0 (all interfaces)</div>
-            </div>
-          </div>
+        <button class="close-btn" onclick={onclose} aria-label="Close security panel">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            ><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg
+          >
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <p class="text-sm text-slate-400 mb-4">
+          Every socket is scored locally. Nothing is uploaded, and no external reputation service is
+          queried.
+        </p>
+
+        <div class="drawer-item">
+          <h3>Suspicious binary path</h3>
+          <p>Process running from a temporary, AppData or Downloads directory.</p>
+        </div>
+        <div class="drawer-item">
+          <h3>LAN-exposed listener</h3>
+          <p>Socket bound to 0.0.0.0 or :: — reachable from other machines on the network.</p>
+        </div>
+        <div class="drawer-item">
+          <h3>Deleted or protected binary</h3>
+          <p>Executable removed from disk, or its descriptors are not readable.</p>
+        </div>
+        <div class="drawer-item">
+          <h3>Fully offline</h3>
+          <p>No network requests leave this machine.</p>
         </div>
       </div>
-    </div>
 
-    <div class="p-6 border-t slate-border flex justify-end gap-3">
-      <button onclick={close} class="text-xs font-medium text-slate-400 hover:text-slate-100">Close</button>
-    </div>
+      <div class="drawer-footer">
+        <button onclick={onclose}>Close</button>
+      </div>
+    </aside>
   </div>
-</div>
+{/if}

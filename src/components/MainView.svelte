@@ -157,7 +157,12 @@
   <header class="app-header">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <Icon name="port" size={18} strokeWidth={1.8} />
+        <svg viewBox="0 0 512 512" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false">
+          <rect x="68.12" y="230.38" width="68.32" height="51.24" rx="9.76" />
+          <rect x="375.56" y="230.38" width="68.32" height="51.24" rx="9.76" />
+          <polygon points="382.88,256.00 319.44,365.88 192.56,365.88 129.12,256.00 192.56,146.12 319.44,146.12" fill="none" stroke="currentColor" stroke-width="51.24" stroke-linejoin="round" />
+          <circle cx="256.00" cy="256.00" r="56.12" />
+        </svg>
       </div>
       <div class="brand-text">
         <h1>Find Your Port</h1>

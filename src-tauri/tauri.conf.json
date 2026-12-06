@@ -25,7 +25,7 @@
     ],
     "bundle": {
       "active": true,
-      "targets": ["windows"],
+      "targets": "all",
       "identifier": "com.findyourport.app",
       "icon": [
         "icons/icon.ico"

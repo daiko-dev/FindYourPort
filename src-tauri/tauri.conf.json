@@ -24,15 +24,6 @@
         "fullscreen": false
       }
     ],
-    "allowlist": {
-      "all": true,
-      "shell": {
-        "all": false,
-        "execute": false,
-        "open": false,
-        "sidecar": false
-      }
-    },
     "bundle": {
       "active": true,
       "targets": "all",

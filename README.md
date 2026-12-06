@@ -14,11 +14,13 @@ can find what is holding a port and terminate it.
 Download the latest release from the [Releases](https://github.com/daiko-dev/FindYourPort/releases)
 page:
 
-| File | What it is |
-| --- | --- |
-| `Find Your Port Setup x64.msi` | Windows installer (recommended) |
-| `find-your-port_0.1.0_x64-en-US.msi` | Windows MSI bundle |
-| `Find Your Port.exe` | Portable executable |
+| File | What it is | Platform |
+| --- | --- | --- |
+| `Find Your Port Setup x64.msi` | Windows installer (recommended) | Windows |
+| `find-your-port_0.1.0_x64-en-US.msi` | Windows MSI bundle | Windows |
+| `Find Your Port.exe` | Portable executable | Windows |
+| `find-your-port_0.1.0_amd64.deb` | Debian/Ubuntu package | Linux |
+| `find-your-port-0.1.0-x86_64.AppImage` | Portable AppImage | Linux |
 
 Run the installer (or launch the portable `.exe`), then open **Find Your Port** from the Start menu.
 

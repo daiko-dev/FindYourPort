@@ -11,6 +11,7 @@
   },
   "tauri": {
     "security": {
+      "csp": null
     },
     "windows": [
       {

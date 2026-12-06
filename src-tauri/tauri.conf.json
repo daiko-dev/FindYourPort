@@ -13,6 +13,9 @@
     "security": {
       "csp": null
     },
+    "allowlist": {
+      "all": true
+    },
     "windows": [
       {
         "title": "Find Your Port",

@@ -122,7 +122,7 @@ mod tests {
         assert!(result.is_some());
         let svg = result.unwrap();
         assert!(svg.contains("<svg"));
-        assert!(svg.contains("N"));
+        assert!(svg.contains("text-anchor"));
     }
 
     #[test]

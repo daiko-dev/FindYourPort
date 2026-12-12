@@ -15,15 +15,8 @@ jobs:
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          name: Find Your Port v0.1.0
-          body: |
-            Windows and Linux desktop socket explorer (Tauri 1.x + Svelte 5).
-
-            ## Download
-            - Windows: installer .msi or setup .exe
-            - Linux: .deb package or .AppImage portable
-
-            Double-click the installer to install. No dev server needed.
+          name: ${{ github.ref_name }}
+          body: "Installers below."
           draft: false
           prerelease: false
         env:
